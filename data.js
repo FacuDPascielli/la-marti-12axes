@@ -74,12 +74,14 @@ window.APP_DATA = {
     {
       axis: 'desarrollo',
       direction: 1,
+      troskoDir: -1,
       text: 'Si hace falta financiamiento urgente para industrializar el país y sostener al Estado, es válido avanzar con proyectos extractivos regulados (gas, petróleo o litio) aunque generen tensión socioambiental local.'
     },
     // 2. Método (der)
     {
       axis: 'metodo',
       direction: -1,
+      troskoDir: 1,
       text: 'Cuando las instituciones se alejan del pueblo, construir poder real exige organización callejera, lucha directa y autonomía frente a los acuerdos electorales de la superestructura.'
     },
     // 3. TRAMPA camuflada (desarrollo -> equilibrio fiscal / ajuste)
@@ -130,6 +132,7 @@ window.APP_DATA = {
     {
       axis: 'metodo',
       direction: 1,
+      troskoDir: -1,
       text: 'Para frenar a la derecha hay que aceptar alianzas electorales amplias con sectores moderados, aunque eso obligue a postergar parte del programa transformador de Patria Grande.'
     },
     // 11. Organización (izq)
@@ -174,12 +177,14 @@ window.APP_DATA = {
     {
       axis: 'desarrollo',
       direction: 1,
+      troskoDir: -1,
       text: 'Para discutir la distribución de la riqueza en la Argentina, primero hay que garantizar crecimiento económico sostenido y superávit energético; repartir sin crecer termina en crisis.'
     },
     // 18. Organización (der)
     {
       axis: 'organizacion',
       direction: -1,
+      troskoDir: 1,
       text: 'Los grandes movimientos emancipadores demuestran que la conducción demasiado vertical ahoga la iniciativa de las bases; la democracia comunitaria y el cogobierno deben estar por encima del liderazgo único.'
     },
     // 19. TRAMPA camuflada (horizonte -> RIGI / multinacionales)
@@ -193,6 +198,7 @@ window.APP_DATA = {
     {
       axis: 'horizonte',
       direction: 1,
+      troskoDir: -1,
       text: 'En la militancia de hoy, pesa más reivindicar el peronismo histórico del 17 de octubre y el 45 que los movimientos revolucionarios y guerrilleros de América Latina.'
     },
     // 21. Escuela (der)
@@ -732,6 +738,106 @@ window.APP_DATA = {
       wiki: 'Patria_Grande_(partido_político)',
       vector: [52, 55, 45, 48, 62, 55],
       bio: 'Síntesis programática contemporánea de Patria Grande y Fundación DHI: partir de las necesidades humanas, sumar rigor técnico y planificar un Proyecto Nacional.'
+    }
+  ],
+
+  // Perfiles Easter Egg (NO aparecen en la lista normal de 56 perfiles)
+  // Vector 9D: [fiscal, tradicional, mercado, desarrollo, organizacion, horizonte, escuela, tecnologia, metodo]
+  easterEggProfiles: [
+    {
+      name: 'Javier Milei · Ley Bases y RIGI',
+      type: 'Easter Egg · Fuera de Patria Grande',
+      wiki: 'Javier_Milei',
+      vector: [100, 82, 100, 72, 10, 48, 85, 78, 35],
+      bio: 'Ajuste fiscal, vouchers educativos, meritocracia extrema y entrega de recursos al gran capital vía Ley Bases y RIGI.'
+    },
+    {
+      name: 'Patricia Bullrich',
+      type: 'Easter Egg · Fuera de Patria Grande',
+      wiki: 'Patricia_Bullrich',
+      vector: [88, 95, 82, 70, 35, 65, 80, 62, 82],
+      bio: 'Fuerte perfil punitivista y de orden ("mano dura"), ajuste del gasto y rechazo a la organización callejera.'
+    },
+    {
+      name: 'Victoria Villarruel',
+      type: 'Easter Egg · Fuera de Patria Grande',
+      wiki: 'Victoria_Villarruel',
+      vector: [68, 100, 62, 62, 55, 92, 78, 38, 72],
+      bio: 'Nacionalismo conservador, valores tradicionales anti-ESI, mano dura y énfasis en la identidad clásica.'
+    },
+    {
+      name: 'Carlos Menem',
+      type: 'Easter Egg · Fuera de Patria Grande',
+      wiki: 'Carlos_Menem',
+      vector: [82, 55, 98, 78, 42, 42, 65, 72, 85],
+      bio: 'Alianza con grandes capitales extranjeros, privatizaciones al estilo de los 90, pragmatismo de mercado y conducción vertical.'
+    },
+    {
+      name: 'Mauricio Macri',
+      type: 'Easter Egg · Fuera de Patria Grande',
+      wiki: 'Mauricio_Macri',
+      vector: [92, 58, 90, 75, 22, 32, 82, 82, 68],
+      bio: 'Meritocracia individual, competencia entre escuelas, equilibrio fiscal y desarticulación de políticas federales.'
+    },
+    {
+      name: 'Guillermo Moreno',
+      type: 'Easter Egg · Alerta de Brújula',
+      wiki: 'Guillermo_Moreno',
+      vector: [38, 92, 22, 88, 75, 95, 70, 32, 88],
+      bio: 'Peronismo clásico e industrialista, pero con fuerte sesgo conservador en ESI/género, orden y distancia de la agenda contemporánea de PG.'
+    },
+    {
+      name: 'Miguel Ángel Pichetto',
+      type: 'Easter Egg · Alerta de Brújula',
+      wiki: 'Miguel_Ángel_Pichetto',
+      vector: [65, 92, 62, 76, 62, 78, 75, 45, 90],
+      bio: 'Institucionalismo conservador, punitivismo y rechazo frontal a los movimientos sociales y la protesta en la calle.'
+    },
+    {
+      name: 'Sergio Massa',
+      type: 'Easter Egg · Alerta de Brújula',
+      wiki: 'Sergio_Massa',
+      vector: [72, 45, 65, 82, 58, 52, 62, 76, 92],
+      bio: 'Pragmatismo moderado: equilibrio fiscal, alianzas amplias con sectores de centro y menor énfasis en la agenda transformadora del PDHI.'
+    },
+    {
+      name: 'Martín Lousteau · UCR porteña',
+      type: 'Easter Egg · Alerta de Brújula',
+      wiki: 'Martín_Lousteau',
+      vector: [78, 18, 60, 68, 45, 38, 72, 80, 78],
+      bio: 'Perfil socialdemócrata/liberal-moderado: progresista en ESI y libertades, pero inclinado a la orden fiscal, la meritocracia y la gestión institucional clásica.'
+    },
+    {
+      name: 'Juan Schiaretti · Cordobesismo',
+      type: 'Easter Egg · Alerta de Brújula',
+      wiki: 'Juan_Schiaretti',
+      vector: [76, 52, 62, 88, 18, 68, 68, 65, 82],
+      bio: 'Peronismo federal moderado: prioridad a la producción/campo, equilibrio fiscal, alianzas amplias y recelo del centralismo nacional.'
+    }
+  ],
+
+  // Perfiles Easter Egg Izquierda / FIT-U (NO aparecen en la lista normal; se activan solo ante rechazo extremo al peronismo + rechazo total a trampas de derecha)
+  troskoProfiles: [
+    {
+      name: 'Myriam Bregman · FIT-U',
+      type: 'Easter Egg · Izquierda / FIT-U',
+      wiki: 'Myriam_Bregman',
+      vector: [12, 18, 18, 32, 52, 12],
+      bio: 'Rechazás tanto las recetas de ajuste y mano dura como los códigos del peronismo (17 de octubre, alianzas moderadas y extractivismo). Muy cerca del PTS / FIT-U.'
+    },
+    {
+      name: 'Nicolás del Caño · FIT-U',
+      type: 'Easter Egg · Izquierda / FIT-U',
+      wiki: 'Nicolás_del_Caño',
+      vector: [16, 15, 16, 40, 48, 10],
+      bio: 'Independencia política total frente al peronismo, organización callejera y laboral desde abajo y rechazo frontal a los acuerdos electorales con moderados.'
+    },
+    {
+      name: 'Romina Del Plá · PO / Docencia clasista',
+      type: 'Easter Egg · Izquierda / FIT-U',
+      wiki: 'Romina_Del_Plá',
+      vector: [18, 22, 20, 62, 42, 12],
+      bio: 'Perfil docente clasista y trotskista: defensa de la escuela pública y la exigencia académica, antiburocracia vertical y lucha directa en las calles.'
     }
   ],
 

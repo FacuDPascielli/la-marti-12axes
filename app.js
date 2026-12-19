@@ -593,6 +593,7 @@
 
     let internaSum = 0;
     let trapScore = 0;
+    let troskoScore = 0;
     const eeGroups = { fiscal: 0, tradicional: 0, mercado: 0 };
     DATA.questions.forEach((q, idx) => {
       const val = state.answers[idx] || 0;
@@ -602,116 +603,104 @@
         trapScore += val;
         eeGroups[q.eeGroup] = (eeGroups[q.eeGroup] || 0) + val;
       }
+      if (q.troskoDir) {
+        troskoScore += val * q.troskoDir;
+      }
     });
 
     const isTrapTrigger = trapScore >= 4;
     const isBlindReject = internaSum <= -18;
+    const isTroskoTrigger = !isTrapTrigger && !isBlindReject && trapScore <= -6 && troskoScore >= 9;
     const eeEl = document.getElementById('easter-egg-alert');
 
-    if (isTrapTrigger || isBlindReject) {
-      let eeList = [];
-      if (trapScore >= 8 || internaSum <= -26) {
-        eeList = [
-          {
-            name: 'Javier Milei · Ley Bases y RIGI',
-            type: 'Easter Egg · Fuera de Patria Grande',
-            affinity: 96,
-            wiki: 'Javier_Milei',
-            bio: 'Coincidiste fuerte con las trampas de ajuste fiscal, vouchers, meritocracia y beneficios al capital extranjero (RIGI / Ley Bases).'
-          },
-          {
-            name: 'Mauricio Macri',
-            type: 'Easter Egg · Fuera de Patria Grande',
-            affinity: 88,
-            wiki: 'Mauricio_Macri',
-            bio: 'Desfinanciamiento educativo, endeudamiento con el FMI y desregulación de mercado.'
-          },
-          {
-            name: 'Carlos Menem',
-            type: 'Easter Egg · Fuera de Patria Grande',
-            affinity: 82,
-            wiki: 'Carlos_Menem',
-            bio: 'Privatizaciones, transferencia de escuelas sin financiamiento y reforma neoliberal de los 90.'
+    if (isTroskoTrigger && Array.isArray(DATA.troskoProfiles)) {
+      const maxDist6 = Math.sqrt(6 * 100 * 100);
+      const eeList = DATA.troskoProfiles
+        .map((p) => {
+          let sumSq = 0;
+          for (let i = 0; i < 6; i++) {
+            const diff = userVec[i] - p.vector[i];
+            sumSq += diff * diff;
           }
-        ];
-      } else if (isTrapTrigger && eeGroups.tradicional >= eeGroups.mercado && eeGroups.tradicional >= eeGroups.fiscal) {
-        eeList = [
-          {
-            name: 'Guillermo Moreno',
-            type: 'Easter Egg · Alerta de Brújula',
-            affinity: 85,
-            wiki: 'Guillermo_Moreno',
-            bio: 'Nacionalismo tradicionalista alejado de la agenda de ESI, feminismos y cuidado integral.'
-          },
-          {
-            name: 'Miguel Ángel Pichetto',
-            type: 'Easter Egg · Alerta de Brújula',
-            affinity: 80,
-            wiki: 'Miguel_Ángel_Pichetto',
-            bio: 'Giro conservador, punitivismo y distancia de las organizaciones populares y las periferias.'
-          },
-          {
-            name: 'Mauricio Macri',
-            type: 'Easter Egg · Fuera de Patria Grande',
-            affinity: 71,
-            wiki: 'Mauricio_Macri',
-            bio: 'Orden punitivo y mirada tradicional sobre la convivencia y la autoridad.'
-          }
-        ];
-      } else if (isTrapTrigger && eeGroups.mercado >= 2) {
-        eeList = [
-          {
-            name: 'Mauricio Macri',
-            type: 'Easter Egg · Fuera de Patria Grande',
-            affinity: 87,
-            wiki: 'Mauricio_Macri',
-            bio: 'Perfil inclinado a la competencia escolar, la meritocracia individual y las concesiones al gran capital.'
-          },
-          {
-            name: 'Carlos Menem',
-            type: 'Easter Egg · Fuera de Patria Grande',
-            affinity: 81,
-            wiki: 'Carlos_Menem',
-            bio: 'Apertura al capital extranjero y desregulación al estilo de los 90.'
-          },
-          {
-            name: 'Sergio Massa',
-            type: 'Easter Egg · Alerta de Brújula',
-            affinity: 74,
-            wiki: 'Sergio_Massa',
-            bio: 'Pragmatismo moderado con acuerdos de mercado y menor énfasis en la agenda transformadora del PDHI.'
-          }
-        ];
-      } else {
-        eeList = [
-          {
-            name: 'Sergio Massa',
-            type: 'Easter Egg · Alerta de Brújula',
-            affinity: 84,
-            wiki: 'Sergio_Massa',
-            bio: 'Tus respuestas muestran fuerte distancia con las apuestas transformadoras del PDHI y afinidad con recetas de orden fiscal moderado.'
-          },
-          {
-            name: 'Miguel Ángel Pichetto',
-            type: 'Easter Egg · Alerta de Brújula',
-            affinity: 77,
-            wiki: 'Miguel_Ángel_Pichetto',
-            bio: 'Postura conservadora institucional en tensión con el protagonismo desde las periferias.'
-          },
-          {
-            name: 'Guillermo Moreno',
-            type: 'Easter Egg · Alerta de Brújula',
-            affinity: 72,
-            wiki: 'Guillermo_Moreno',
-            bio: 'Distancia frente a las banderas contemporáneas de Patria Grande y el PDHI.'
-          }
-        ];
-      }
+          return { ...p, affinity: Math.max(0, Math.round((1 - Math.sqrt(sumSq) / maxDist6) * 100)) };
+        })
+        .sort((a, b) => b.affinity - a.affinity);
 
       const mainEE = eeList[0];
-      const reasonTxt = isBlindReject
+      eeEl.style.background = '#f5f0fb';
+      eeEl.style.borderColor = '#6d28d9';
+      eeEl.innerHTML = `
+        <div class="eyebrow" style="color:#6d28d9;">🚩 EASTER EGG · ALERTA DE ASAMBLEA</div>
+        <h3 style="margin-bottom:0.35rem;">¿Seguro/a que no te confundiste de frente?</h3>
+        <p style="margin:0;">
+          Rechazaste todas las trampas de derecha, pero también marcaste distancia fuerte con el peronismo, las alianzas y el 17 de octubre.
+          Estás muy cerca del <strong>Frente de Izquierda</strong> — tu perfil se parece bastante a <strong>${mainEE.name}</strong>.
+        </p>
+      `;
+      eeEl.classList.remove('hidden');
+
+      const constEl = document.getElementById('constellation-matches');
+      constEl.innerHTML = eeList
+        .map(
+          (m, idx) => `
+          <div class="match-card ${idx === 0 ? 'top-match' : ''}" style="border-color:#6d28d9; background:#f5f0fb;">
+            <div class="match-head">
+              <span class="match-type" style="background:#6d28d9;">${m.type}</span>
+              <span class="match-pct" style="color:#6d28d9;">${m.affinity}%</span>
+            </div>
+            <div class="match-identity">
+              <div class="match-avatar">
+                <span>${getInitials(m.name)}</span>
+                <img class="hidden" alt="${m.name}" data-wiki-idx="tr_${idx}" />
+              </div>
+              <h4>${m.name}</h4>
+            </div>
+            <p>${m.bio}</p>
+          </div>
+        `
+        )
+        .join('');
+
+      eeList.forEach((m, idx) => {
+        const img = constEl.querySelector(`img[data-wiki-idx="tr_${idx}"]`);
+        if (img) {
+          img.onerror = () => img.classList.add('hidden');
+          fetchProfilePhoto(m, img);
+        }
+      });
+
+      document.getElementById('all-profiles-list').innerHTML = '';
+      return;
+    }
+
+    if ((isTrapTrigger || isBlindReject) && Array.isArray(DATA.easterEggProfiles)) {
+      // Map each trap pair [-4, +4] -> [0, 100]
+      const fiscalPct = Math.round(((eeGroups.fiscal + 4) / 8) * 100);
+      const tradicionalPct = Math.round(((eeGroups.tradicional + 4) / 8) * 100);
+      const mercadoPct = Math.round(((eeGroups.mercado + 4) / 8) * 100);
+      const eeUserVec = isBlindReject && !isTrapTrigger
+        ? [85, 70, 85, ...userVec]
+        : [fiscalPct, tradicionalPct, mercadoPct, ...userVec];
+
+      const maxDist9 = Math.sqrt(9 * 100 * 100);
+      const eeList = DATA.easterEggProfiles
+        .map((p) => {
+          let sumSq = 0;
+          for (let i = 0; i < 9; i++) {
+            const diff = eeUserVec[i] - p.vector[i];
+            sumSq += diff * diff;
+          }
+          return { ...p, affinity: Math.max(0, Math.round((1 - Math.sqrt(sumSq) / maxDist9) * 100)) };
+        })
+        .sort((a, b) => b.affinity - a.affinity)
+        .slice(0, 3);
+
+      const mainEE = eeList[0];
+      const reasonTxt = isBlindReject && !isTrapTrigger
         ? 'ya que rechazaste casi todas las afirmaciones del test'
         : 'ya que coincidiste con varias posturas ajenas al programa del PDHI';
+      eeEl.style.background = '#fdf3f2';
+      eeEl.style.borderColor = 'var(--crimson)';
       eeEl.innerHTML = `
         <div class="eyebrow" style="color:var(--crimson);">⚠️ EASTER EGG · ALERTA DE BRÚJULA</div>
         <h3 style="margin-bottom:0.35rem;">¿Seguro/a que no te confundiste de reunión?</h3>
@@ -757,6 +746,8 @@
     }
 
     eeEl.classList.add('hidden');
+    eeEl.style.background = '';
+    eeEl.style.borderColor = '';
     eeEl.innerHTML = '';
 
     const matches = computeProfileMatches(userVec);
