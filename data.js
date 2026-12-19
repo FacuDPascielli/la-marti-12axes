@@ -68,138 +68,157 @@ window.APP_DATA = {
     }
   ],
 
-  // 24 preguntas (4 por eje). direction: 1 suma al polo izquierdo, -1 suma al polo derecho.
+  // 24 preguntas intercaladas: 18 de internas y dilemas reales (3 por eje: 9 izq / 9 der) + 6 preguntas trampa camufladas (axis: null, no distorsionan los 6 ejes y calibran el Easter Egg)
   questions: [
-    // Eje 1: Desarrollo
+    // 1. Desarrollo (izq)
     {
       axis: 'desarrollo',
       direction: 1,
-      text: 'Sin industrialización pesada, energía propia y desarrollo científico-técnico, cualquier proyecto de justicia social termina chocando contra la restricción externa.'
+      text: 'Si hace falta financiamiento urgente para industrializar el país y sostener al Estado, es válido avanzar con proyectos extractivos regulados (gas, petróleo o litio) aunque generen tensión socioambiental local.'
     },
+    // 2. Método (der)
+    {
+      axis: 'metodo',
+      direction: -1,
+      text: 'Cuando las instituciones se alejan del pueblo, construir poder real exige organización callejera, lucha directa y autonomía frente a los acuerdos electorales de la superestructura.'
+    },
+    // 3. TRAMPA camuflada (desarrollo -> equilibrio fiscal / ajuste)
+    {
+      axis: null,
+      displayAxis: 'desarrollo',
+      eeGroup: 'fiscal',
+      text: 'Aunque duela en el corto plazo, equilibrar las cuentas fiscales recortando subsidios y gasto estatal es inevitable para darle previsibilidad a los mercados y bajar la inflación.'
+    },
+    // 4. Escuela (der)
+    {
+      axis: 'escuela',
+      direction: -1,
+      text: 'Ante una crisis social como la actual, si hay que elegir, es preferible que un pibe termine la escuela contenido y vinculado a la comunidad aunque no domine todos los contenidos disciplinares.'
+    },
+    // 5. Organización (der)
+    {
+      axis: 'organizacion',
+      direction: -1,
+      text: 'Si un bachillerato popular o una cooperativa resuelve mejor las necesidades del barrio que una dependencia estatal, el Estado debería financiarlos directamente sin exigirles burocratizarse bajo la lógica ministerial.'
+    },
+    // 6. Horizonte (izq)
+    {
+      axis: 'horizonte',
+      direction: 1,
+      text: 'Frente a agendas progresistas importadas de Europa o EE. UU., el movimiento debe priorizar el interés nacional argentino, la identidad criolla y la defensa clásica de nuestra cultura y fronteras.'
+    },
+    // 7. Tecnología (izq)
+    {
+      axis: 'tecnologia',
+      direction: 1,
+      text: 'Prohibir celulares o resistirse a integrar la inteligencia artificial en el aula es un error conservador: la escuela pública debe formar usuarios críticos y productores de tecnología soberana.'
+    },
+    // 8. TRAMPA camuflada (escuela -> anti-ESI / conservadurismo)
+    {
+      axis: null,
+      displayAxis: 'escuela',
+      eeGroup: 'tradicional',
+      text: 'En la escuela se fue demasiado lejos con la ESI y las perspectivas de género; conviene volver a valores tradicionales y dejar esos temas exclusivamente en manos de las familias.'
+    },
+    // 9. Desarrollo (der)
     {
       axis: 'desarrollo',
       direction: -1,
-      text: 'La economía popular y las tareas de cuidado no son un parche transitorio: sostienen el tejido social y deben ser reconocidas como eje permanente del desarrollo.'
+      text: 'Antes que esperar a que la industria absorba a todos los desocupados, el Estado debería priorizar un salario básico universal y presupuesto estable para la economía popular y el cuidado.'
     },
+    // 10. Método (izq)
+    {
+      axis: 'metodo',
+      direction: 1,
+      text: 'Para frenar a la derecha hay que aceptar alianzas electorales amplias con sectores moderados, aunque eso obligue a postergar parte del programa transformador de Patria Grande.'
+    },
+    // 11. Organización (izq)
+    {
+      axis: 'organizacion',
+      direction: 1,
+      text: 'Descentralizar decisiones y presupuesto en municipios, cooperadoras u organizaciones sociales termina fragmentando el país; solo un Estado nacional fuerte asegura igualdad real.'
+    },
+    // 12. TRAMPA camuflada (organizacion -> vouchers / competencia)
+    {
+      axis: null,
+      displayAxis: 'organizacion',
+      eeGroup: 'mercado',
+      text: 'La libre competencia entre escuelas públicas, privadas y subvencionadas —permitiendo a las familias elegir con fondos estatales— mejoraría la calidad educativa más que reforzar el ministerio.'
+    },
+    // 13. Horizonte (der)
+    {
+      axis: 'horizonte',
+      direction: -1,
+      text: 'La emancipación de la Argentina es imposible pensada solo dentro de sus fronteras: incluso cediendo autonomía local, hay que avanzar hacia instituciones continentales comunes de la Patria Grande.'
+    },
+    // 14. Escuela (izq)
+    {
+      axis: 'escuela',
+      direction: 1,
+      text: 'Eliminar la repitencia o flexibilizar la exigencia académica en nombre de la inclusión termina estafando a los sectores populares, porque les niega el saber que sí reciben las escuelas privadas.'
+    },
+    // 15. Tecnología (der)
+    {
+      axis: 'tecnologia',
+      direction: -1,
+      text: 'En los profesorados, ampliar la virtualidad para facilitar la cursada termina degradando la calidad del vínculo pedagógico y vaciando la vida colectiva del instituto.'
+    },
+    // 16. TRAMPA camuflada (metodo -> punitivismo / mano dura)
+    {
+      axis: null,
+      displayAxis: 'metodo',
+      eeGroup: 'tradicional',
+      text: 'Frente a la inseguridad actual, el debate sobre sus causas sociales ya agotó su crédito: hace falta endurecer penas, bajar la edad de imputabilidad y priorizar la mano dura.'
+    },
+    // 17. Desarrollo (izq)
     {
       axis: 'desarrollo',
       direction: 1,
-      text: 'El crecimiento económico y la diversificación productiva son la condición material indispensable para recuperar el salario y la movilidad social.'
+      text: 'Para discutir la distribución de la riqueza en la Argentina, primero hay que garantizar crecimiento económico sostenido y superávit energético; repartir sin crecer termina en crisis.'
     },
-    {
-      axis: 'desarrollo',
-      direction: -1,
-      text: 'Ningún proyecto productivo es válido si reproduce el extractivismo sin cuidar la Casa Común y la soberanía alimentaria de los pueblos.'
-    },
-
-    // Eje 2: Organización
-    {
-      axis: 'organizacion',
-      direction: 1,
-      text: 'El Estado nacional debe recuperar rectoría y planificación federal fuerte para evitar que cada provincia o municipio quede librado a su suerte.'
-    },
+    // 18. Organización (der)
     {
       axis: 'organizacion',
       direction: -1,
-      text: 'Las organizaciones sociales, cooperadoras, bachilleratos populares y redes barriales conocen las necesidades reales mejor que cualquier escritorio estatal.'
+      text: 'Los grandes movimientos emancipadores demuestran que la conducción demasiado vertical ahoga la iniciativa de las bases; la democracia comunitaria y el cogobierno deben estar por encima del liderazgo único.'
     },
+    // 19. TRAMPA camuflada (horizonte -> RIGI / multinacionales)
     {
-      axis: 'organizacion',
-      direction: 1,
-      text: 'Para transformar la educación hace falta autoridad política estatal que ordene presupuestos, currículas comunes y condiciones laborales en todo el país.'
+      axis: null,
+      displayAxis: 'horizonte',
+      eeGroup: 'mercado',
+      text: 'Si Argentina no tiene capital propio para explotar sus recursos, otorgar beneficios fiscales y seguridad jurídica a grandes multinacionales (al estilo RIGI) es el camino más rápido al desarrollo.'
     },
-    {
-      axis: 'organizacion',
-      direction: -1,
-      text: 'La escuela pública solo se defiende si se abre a la gestión social y comunitaria, articulando con clubes, centros culturales y movimientos del barrio.'
-    },
-
-    // Eje 3: Horizonte
+    // 20. Horizonte (izq)
     {
       axis: 'horizonte',
       direction: 1,
-      text: 'La prioridad estratégica hoy es reconstruir un Proyecto Nacional argentino con defensa de Malvinas, el Atlántico Sur y nuestros recursos estratégicos.'
+      text: 'En la militancia de hoy, pesa más reivindicar el peronismo histórico del 17 de octubre y el 45 que los movimientos revolucionarios y guerrilleros de América Latina.'
     },
-    {
-      axis: 'horizonte',
-      direction: -1,
-      text: 'No hay salida nacional aislada: nuestra identidad y proyecto político solo cobran sentido como parte de la Patria Grande latinoamericana.'
-    },
-    {
-      axis: 'horizonte',
-      direction: 1,
-      text: 'Antes que miradas cosmopolitas, necesitamos fortalecer la autoestima nacional, la historia patria y la soberanía sobre nuestro territorio.'
-    },
-    {
-      axis: 'horizonte',
-      direction: -1,
-      text: 'Las luchas por tierra, techo, trabajo y educación en Argentina hermanan directamente con los movimientos populares de toda América Latina y el Sur Global.'
-    },
-
-    // Eje 4: Escuela
-    {
-      axis: 'escuela',
-      direction: 1,
-      text: 'La principal deuda con los sectores populares es garantizar que aprendan a leer, escribir, pensar matemáticamente y acceder al conocimiento complejo.'
-    },
+    // 21. Escuela (der)
     {
       axis: 'escuela',
       direction: -1,
-      text: 'Con más del 40% de pibes en la pobreza, la escuela tiene que priorizar el cuidado integral: alimentación, salud mental, afecto y sostén cotidiano.'
+      text: 'La ESI, la salud mental y el acompañamiento afectivo en el aula deben tener al menos la misma jerarquía curricular y horaria que Lengua y Matemática.'
     },
-    {
-      axis: 'escuela',
-      direction: 1,
-      text: 'Si bajamos la exigencia académica en nombre de la contención, terminamos consolidando una "exclusión incluyente" con circuitos desiguales.'
-    },
-    {
-      axis: 'escuela',
-      direction: -1,
-      text: 'La pedagogía de la ternura y el acompañamiento de trayectorias son imposibles si la escuela no aborda antes las violencias y el sufrimiento social.'
-    },
-
-    // Eje 5: Tecnología
+    // 22. Tecnología (izq)
     {
       axis: 'tecnologia',
       direction: 1,
-      text: 'Los profesorados y escuelas deben apropiarse críticamente de la inteligencia artificial y desarrollar plataformas educativas públicas y soberanas.'
+      text: 'El camino para achicar la brecha digital es apostar primero por plataformas públicas, programación e IA en las aulas antes que volver al modelo centrado en el cuaderno y el pizarrón.'
     },
+    // 23. TRAMPA camuflada (tecnologia -> meritocracia individual)
     {
-      axis: 'tecnologia',
-      direction: -1,
-      text: 'Frente a la hiperconectividad y los algoritmos comerciales, el aula debe resguardar el encuentro presencial, el libro en papel y la palabra cara a cara.'
+      axis: null,
+      displayAxis: 'tecnologia',
+      eeGroup: 'fiscal',
+      text: 'La desigualdad educativa y laboral en la Argentina se explica hoy más por la falta de esfuerzo individual y disciplina de estudio que por la falta de recursos o políticas públicas.'
     },
-    {
-      axis: 'tecnologia',
-      direction: 1,
-      text: 'Formar ciudadanía digital crítica y entregar equipamiento estatal es clave para que la brecha tecnológica no profundice la desigualdad de clase.'
-    },
-    {
-      axis: 'tecnologia',
-      direction: -1,
-      text: 'Suspender el uso de celulares en la escuela obligatoria y frenar la virtualización excesiva en los profesorados protege la atención y el lazo pedagógico.'
-    },
-
-    // Eje 6: Método
-    {
-      axis: 'metodo',
-      direction: 1,
-      text: 'La militancia debe formar cuadros técnicos y políticos capaces de disputar el gobierno, planificar políticas públicas y construir mayorías electorales.'
-    },
+    // 24. Método (der)
     {
       axis: 'metodo',
       direction: -1,
-      text: 'Todo programa real nace de la escucha directa en las periferias geográficas y existenciales, organizando a los últimos antes de pensar en cargos.'
-    },
-    {
-      axis: 'metodo',
-      direction: 1,
-      text: 'Sin decisión política firme desde la conducción del Estado, las experiencias locales quedan aisladas y no logran revertir el ajuste.'
-    },
-    {
-      axis: 'metodo',
-      direction: -1,
-      text: 'El pueblo no es un destinatario pasivo de políticas públicas: debe ser protagonista en su diseño, ejecución y control cotidiano.'
+      text: 'Los acuerdos y mesas técnicas desde arriba rara vez resuelven los problemas de fondo; el verdadero punto de partida político es la conflictividad que nace en las periferias.'
     }
   ],
 

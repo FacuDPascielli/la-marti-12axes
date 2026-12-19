@@ -412,7 +412,8 @@
 
   function renderQuestion() {
     const q = DATA.questions[state.quizIndex];
-    const axisObj = DATA.axes.find((a) => a.id === q.axis);
+    const axisKey = q.axis || q.displayAxis;
+    const axisObj = DATA.axes.find((a) => a.id === axisKey) || DATA.axes[0];
     const total = DATA.questions.length;
     const answeredCount = state.answers.filter((a) => a !== null).length;
     const pct = Math.round((answeredCount / total) * 100);
@@ -590,20 +591,33 @@
       )
       .join('');
 
-    const totalScore = state.answers.reduce((acc, v) => acc + (v || 0), 0);
-    const meanAgreement = totalScore / DATA.questions.length;
+    let internaSum = 0;
+    let trapScore = 0;
+    const eeGroups = { fiscal: 0, tradicional: 0, mercado: 0 };
+    DATA.questions.forEach((q, idx) => {
+      const val = state.answers[idx] || 0;
+      if (q.axis) {
+        internaSum += val;
+      } else if (q.eeGroup) {
+        trapScore += val;
+        eeGroups[q.eeGroup] = (eeGroups[q.eeGroup] || 0) + val;
+      }
+    });
+
+    const isTrapTrigger = trapScore >= 4;
+    const isBlindReject = internaSum <= -18;
     const eeEl = document.getElementById('easter-egg-alert');
 
-    if (meanAgreement <= -0.55) {
+    if (isTrapTrigger || isBlindReject) {
       let eeList = [];
-      if (meanAgreement <= -1.3) {
+      if (trapScore >= 8 || internaSum <= -26) {
         eeList = [
           {
             name: 'Javier Milei · Ley Bases y RIGI',
             type: 'Easter Egg · Fuera de Patria Grande',
             affinity: 96,
             wiki: 'Javier_Milei',
-            bio: 'Rechazaste prácticamente todas las dimensiones del Desarrollo Humano Integral. Perfil compatible con el ajuste fiscal, la reprimarización, la Ley Bases y el RIGI.'
+            bio: 'Coincidiste fuerte con las trampas de ajuste fiscal, vouchers, meritocracia y beneficios al capital extranjero (RIGI / Ley Bases).'
           },
           {
             name: 'Mauricio Macri',
@@ -620,25 +634,49 @@
             bio: 'Privatizaciones, transferencia de escuelas sin financiamiento y reforma neoliberal de los 90.'
           }
         ];
-      } else if (meanAgreement <= -0.9) {
+      } else if (isTrapTrigger && eeGroups.tradicional >= eeGroups.mercado && eeGroups.tradicional >= eeGroups.fiscal) {
+        eeList = [
+          {
+            name: 'Guillermo Moreno',
+            type: 'Easter Egg · Alerta de Brújula',
+            affinity: 85,
+            wiki: 'Guillermo_Moreno',
+            bio: 'Nacionalismo tradicionalista alejado de la agenda de ESI, feminismos y cuidado integral.'
+          },
+          {
+            name: 'Miguel Ángel Pichetto',
+            type: 'Easter Egg · Alerta de Brújula',
+            affinity: 80,
+            wiki: 'Miguel_Ángel_Pichetto',
+            bio: 'Giro conservador, punitivismo y distancia de las organizaciones populares y las periferias.'
+          },
+          {
+            name: 'Mauricio Macri',
+            type: 'Easter Egg · Fuera de Patria Grande',
+            affinity: 71,
+            wiki: 'Mauricio_Macri',
+            bio: 'Orden punitivo y mirada tradicional sobre la convivencia y la autoridad.'
+          }
+        ];
+      } else if (isTrapTrigger && eeGroups.mercado >= 2) {
         eeList = [
           {
             name: 'Mauricio Macri',
             type: 'Easter Egg · Fuera de Patria Grande',
             affinity: 87,
             wiki: 'Mauricio_Macri',
-            bio: 'Perfil inclinado a la meritocracia individual, la apertura importadora y la desarticulación de políticas federales.'
+            bio: 'Perfil inclinado a la competencia escolar, la meritocracia individual y las concesiones al gran capital.'
           },
           {
-            name: 'Miguel Ángel Pichetto',
+            name: 'Carlos Menem',
             type: 'Easter Egg · Fuera de Patria Grande',
             affinity: 81,
-            wiki: 'Miguel_Ángel_Pichetto',
-            bio: 'Giro conservador, punitivismo y distancia de las organizaciones populares y las periferias.'
+            wiki: 'Carlos_Menem',
+            bio: 'Apertura al capital extranjero y desregulación al estilo de los 90.'
           },
           {
             name: 'Sergio Massa',
-            type: 'Easter Egg · Fuera de Patria Grande',
+            type: 'Easter Egg · Alerta de Brújula',
             affinity: 74,
             wiki: 'Sergio_Massa',
             bio: 'Pragmatismo moderado con acuerdos de mercado y menor énfasis en la agenda transformadora del PDHI.'
@@ -651,32 +689,35 @@
             type: 'Easter Egg · Alerta de Brújula',
             affinity: 84,
             wiki: 'Sergio_Massa',
-            bio: 'Tus respuestas muestran fuerte distancia tanto con el polo popular/comunitario como con las apuestas transformadoras del PDHI.'
-          },
-          {
-            name: 'Guillermo Moreno',
-            type: 'Easter Egg · Alerta de Brújula',
-            affinity: 78,
-            wiki: 'Guillermo_Moreno',
-            bio: 'Nacionalismo tradicionalista alejado de la agenda contemporánea de economía popular, feminismos y ecología integral.'
+            bio: 'Tus respuestas muestran fuerte distancia con las apuestas transformadoras del PDHI y afinidad con recetas de orden fiscal moderado.'
           },
           {
             name: 'Miguel Ángel Pichetto',
             type: 'Easter Egg · Alerta de Brújula',
-            affinity: 72,
+            affinity: 77,
             wiki: 'Miguel_Ángel_Pichetto',
             bio: 'Postura conservadora institucional en tensión con el protagonismo desde las periferias.'
+          },
+          {
+            name: 'Guillermo Moreno',
+            type: 'Easter Egg · Alerta de Brújula',
+            affinity: 72,
+            wiki: 'Guillermo_Moreno',
+            bio: 'Distancia frente a las banderas contemporáneas de Patria Grande y el PDHI.'
           }
         ];
       }
 
       const mainEE = eeList[0];
+      const reasonTxt = isBlindReject
+        ? 'ya que rechazaste casi todas las afirmaciones del test'
+        : 'ya que coincidiste con varias posturas ajenas al programa del PDHI';
       eeEl.innerHTML = `
         <div class="eyebrow" style="color:var(--crimson);">⚠️ EASTER EGG · ALERTA DE BRÚJULA</div>
         <h3 style="margin-bottom:0.35rem;">¿Seguro/a que no te confundiste de reunión?</h3>
         <p style="margin:0;">
           Te recomendamos replantearte si pertenecés a <strong>Patria Grande</strong> o revisar un poco tu manera de ver el mundo,
-          ya que pusiste casi todo en desacuerdo y tenés un perfil más cercano a <strong>${mainEE.name}</strong>.
+          ${reasonTxt} y tenés un perfil más cercano a <strong>${mainEE.name}</strong>.
         </p>
       `;
       eeEl.classList.remove('hidden');
