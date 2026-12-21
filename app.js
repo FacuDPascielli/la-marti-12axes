@@ -58,27 +58,15 @@
       .catch(() => {});
   }
 
-  const PLENARIO_UNLOCK_AT = new Date('2026-12-10T00:00:00-03:00').getTime();
-  function isPlenarioUnlocked() {
-    return Date.now() >= PLENARIO_UNLOCK_AT;
-  }
-
   const state = {
-    section: 'hub', // 'hub' | 'formacion' | 'plenario'
-    activeTab: 'forms-relevamiento',
+    section: 'hub', // 'hub' | 'pizarron' | 'axes'
+    activeTab: '',
     quizIndex: 0,
     answers: new Array(DATA.questions.length).fill(null),
-    quizCompleted: false,
-    gameIndex: 0,
-    gameScore: 0,
-    gameAnswered: false,
-    eduFilter: 'all',
-    groupFilter: 'all',
-    groupNotes: {},
-    formsNotes: { top: '', split: '', missing: '' }
+    quizCompleted: false
   };
 
-  // Load saved state
+  // Load saved local 12 Axes progress (solo en este dispositivo)
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved) {
@@ -86,8 +74,6 @@
         state.answers = saved.answers;
       }
       state.quizCompleted = Boolean(saved.quizCompleted);
-      state.groupNotes = saved.groupNotes || {};
-      state.formsNotes = saved.formsNotes || { top: '', split: '', missing: '' };
     }
   } catch (e) {
     console.warn('No se pudo cargar estado previo', e);
@@ -99,9 +85,7 @@
         STORAGE_KEY,
         JSON.stringify({
           answers: state.answers,
-          quizCompleted: state.quizCompleted,
-          groupNotes: state.groupNotes,
-          formsNotes: state.formsNotes
+          quizCompleted: state.quizCompleted
         })
       );
     } catch (e) {
@@ -117,95 +101,57 @@
     el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
   }
 
-  // HUB & SUBPAGE NAVIGATION
-  function updatePlenarioLockUI() {
-    const unlocked = isPlenarioUnlocked();
-    const card = document.getElementById('hub-card-plenario');
-    const badge = document.getElementById('plenario-badge');
-    const title = document.getElementById('plenario-title');
-    const btn = document.getElementById('btn-enter-plenario');
-    if (!card || !badge || !title || !btn) return;
-
-    if (unlocked) {
-      card.classList.remove('hub-card-locked');
-      card.classList.add('hub-card-active');
-      badge.className = 'hub-badge active';
-      badge.textContent = 'Activa';
-      title.textContent = 'Plenario fin de año';
-      btn.className = 'btn btn-navy btn-lg';
-      btn.textContent = 'Entrar al Plenario →';
-    } else {
-      card.classList.add('hub-card-locked');
-      badge.className = 'hub-badge locked';
-      badge.textContent = '🔒 Próximamente';
-      title.textContent = 'Plenario fin de año (Próximamente)';
-      btn.className = 'btn btn-outline btn-lg';
-      btn.textContent = 'Próximamente';
-    }
-  }
-
-  function enterSection(section) {
-    if (section === 'plenario' && !isPlenarioUnlocked()) {
-      showToast('Disponible próximamente para el plenario de fin de año.');
-      return;
-    }
-    state.section = section;
-    const hubEl = document.getElementById('hub-view');
-    const navForm = document.getElementById('nav-formacion');
-    const navPlen = document.getElementById('nav-plenario');
+  // ARCHIVE HUB NAVIGATION (Formación y Plenario cerrados; solo Pizarrón lectura y 12 Axes abiertos)
+  function goHome() {
+    state.section = 'hub';
+    state.activeTab = '';
+    document.getElementById('hub-view').classList.remove('hidden');
+    document.getElementById('nav-archivo').classList.add('hidden');
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
     const subEl = document.getElementById('topbar-sub');
-
-    if (section === 'hub') {
-      hubEl.classList.remove('hidden');
-      navForm.classList.add('hidden');
-      navPlen.classList.add('hidden');
-      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-      if (subEl) subEl.textContent = 'Elegí la instancia de formación o plenario';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    hubEl.classList.add('hidden');
-    if (section === 'formacion') {
-      navForm.classList.remove('hidden');
-      navPlen.classList.add('hidden');
-      if (subEl) subEl.textContent = 'Formación 23/11 · Profesorados e Instituciones de Formación Docente';
-      switchTab('forms-relevamiento');
-    } else if (section === 'plenario') {
-      navForm.classList.add('hidden');
-      navPlen.classList.remove('hidden');
-      if (subEl) subEl.textContent = 'Plenario fin de año · Patria Grande & PDHI';
-      switchTab('axes');
-    }
+    if (subEl) subEl.textContent = 'Archivo 2026 · Formación 23/11 & Plenario fin de año';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function switchTab(tabId) {
+    if (tabId !== 'pizarron' && tabId !== 'axes') {
+      showToast('Esta instancia ya finalizó y está cerrada.');
+      goHome();
+      return;
+    }
+    state.section = tabId;
     state.activeTab = tabId;
-    document.querySelectorAll('.step-btn[data-tab]').forEach((btn) => {
+    document.getElementById('hub-view').classList.add('hidden');
+    document.getElementById('nav-archivo').classList.remove('hidden');
+    document.querySelectorAll('#nav-archivo .step-btn[data-tab]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tabId);
     });
     document.querySelectorAll('.tab-panel').forEach((panel) => {
       panel.classList.toggle('active', panel.id === `tab-${tabId}`);
     });
+    const subEl = document.getElementById('topbar-sub');
+    if (subEl) {
+      subEl.textContent =
+        tabId === 'pizarron'
+          ? 'Pizarrón Colectivo · Solo lectura · Formación 23/11'
+          : '12 Axes · Brújula interna de Patria Grande (práctica local)';
+    }
+    if (tabId === 'pizarron') fetchPizarron();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  document.getElementById('btn-enter-formacion')?.addEventListener('click', () => enterSection('formacion'));
-  document.getElementById('btn-enter-plenario')?.addEventListener('click', () => enterSection('plenario'));
-  document.getElementById('brand-home-btn')?.addEventListener('click', () => enterSection('hub'));
+  document.getElementById('btn-open-pizarron')?.addEventListener('click', () => switchTab('pizarron'));
+  document.getElementById('btn-open-axes')?.addEventListener('click', () => switchTab('axes'));
+  document.getElementById('brand-home-btn')?.addEventListener('click', goHome);
   document.querySelectorAll('[data-back-hub]').forEach((btn) => {
-    btn.addEventListener('click', () => enterSection('hub'));
+    btn.addEventListener('click', goHome);
   });
-
   document.querySelectorAll('.step-btn[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
-
   document.querySelectorAll('[data-goto]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.goto));
   });
-
-  updatePlenarioLockUI();
 
   // ==========================================
   // MODULE 1: 12 AXES PATRIA GRANDE
@@ -837,228 +783,7 @@
   });
 
   // ==========================================
-  // MODULE 2: DESAFÍO PDHI (GAME + EXPLORER)
-  // ==========================================
-  state.gameStreak = 0;
-  state.gameHistory = new Array(DATA.gameScenarios.length).fill(null);
-
-  document.querySelectorAll('#game-mode-pills .filter-pill').forEach((pill) => {
-    pill.addEventListener('click', () => {
-      document.querySelectorAll('#game-mode-pills .filter-pill').forEach((p) => p.classList.remove('active'));
-      pill.classList.add('active');
-      const isMap = pill.dataset.gameMode === 'map';
-      document.getElementById('game-play-view').classList.toggle('hidden', isMap);
-      document.getElementById('game-map-view').classList.toggle('hidden', !isMap);
-    });
-  });
-
-  function renderGameFullExplorer() {
-    const el = document.getElementById('game-full-explorer');
-    if (!el) return;
-    el.innerHTML = DATA.gameScenarios
-      .map((sc) => {
-        const correctOpt = sc.options.find((o) => o.correct);
-        return `
-          <div class="card" style="margin-bottom:0; padding:1.1rem;">
-            <div class="eyebrow" style="margin-bottom:0.3rem;">${sc.chapter}</div>
-            <h4 style="margin-bottom:0.4rem;">${sc.title}</h4>
-            <p style="font-size:0.86rem; color:var(--muted); margin:0 0 0.6rem;">${sc.desc}</p>
-            <div style="font-size:0.86rem; background:#eaf7f0; padding:0.55rem 0.7rem; border-radius:8px; color:#114b2d;">
-              <strong>Propuesta PDHI:</strong> ${correctOpt ? correctOpt.text : ''}
-            </div>
-            <div class="edu-link-pill"><strong>Vínculo educativo:</strong> ${sc.eduLink}</div>
-          </div>
-        `;
-      })
-      .join('');
-  }
-  renderGameFullExplorer();
-
-  function renderGameLiveMap() {
-    const mapEl = document.getElementById('game-live-map');
-    if (!mapEl) return;
-    mapEl.innerHTML = DATA.gameScenarios
-      .map((sc, idx) => {
-        const res = state.gameHistory[idx];
-        let cls = 'map-tile';
-        let icon = '🔒';
-        if (res === true) {
-          cls += ' unlocked-ok';
-          icon = '✓';
-        } else if (res === false) {
-          cls += ' unlocked-fail';
-          icon = '✕';
-        } else if (idx === state.gameIndex) {
-          cls += ' current';
-          icon = '▸';
-        }
-        return `<div class="${cls}">${icon} ${sc.shortLabel}</div>`;
-      })
-      .join('');
-  }
-
-  function renderGameScenario() {
-    const sc = DATA.gameScenarios[state.gameIndex];
-    const total = DATA.gameScenarios.length;
-    state.gameAnswered = false;
-
-    document.getElementById('game-progress-text').textContent = `Desafío ${state.gameIndex + 1} de ${total}`;
-    document.getElementById('game-chapter-tag').textContent = sc.chapter;
-    document.getElementById('game-watermark').textContent = String(state.gameIndex + 1).padStart(2, '0');
-    document.getElementById('game-scenario-title').textContent = sc.title;
-    document.getElementById('game-scenario-desc').textContent = sc.desc;
-    document.getElementById('game-score').textContent = `${state.gameScore} / ${total}`;
-    document.getElementById('game-streak').textContent = `${state.gameStreak} 🔥`;
-
-    const segsEl = document.getElementById('game-segments');
-    segsEl.innerHTML = Array.from({ length: total }, (_, i) => {
-      let cls = 'quiz-seg';
-      if (state.gameHistory[i] !== null) cls += ' done';
-      else if (i === state.gameIndex) cls += ' current';
-      return `<div class="${cls}"></div>`;
-    }).join('');
-
-    renderGameLiveMap();
-
-    const fb = document.getElementById('game-feedback');
-    fb.classList.add('hidden');
-    fb.innerHTML = '';
-    document.getElementById('btn-game-next').classList.add('hidden');
-
-    const shuffledOpts = [...sc.options].sort(() => Math.random() - 0.5);
-    const optsEl = document.getElementById('game-options');
-    optsEl.innerHTML = shuffledOpts
-      .map(
-        (opt, i) => `
-        <button class="game-opt-btn" data-opt-idx="${i}">${opt.text}</button>
-      `
-      )
-      .join('');
-
-    optsEl.querySelectorAll('.game-opt-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (state.gameAnswered) return;
-        state.gameAnswered = true;
-        const chosen = Number(btn.dataset.optIdx);
-        const isCorrect = shuffledOpts[chosen].correct;
-        state.gameHistory[state.gameIndex] = isCorrect;
-        if (isCorrect) {
-          state.gameScore++;
-          state.gameStreak++;
-        } else {
-          state.gameStreak = 0;
-        }
-        document.getElementById('game-score').textContent = `${state.gameScore} / ${total}`;
-        document.getElementById('game-streak').textContent = `${state.gameStreak} 🔥`;
-        renderGameLiveMap();
-
-        optsEl.querySelectorAll('.game-opt-btn').forEach((b, idx) => {
-          b.disabled = true;
-          if (shuffledOpts[idx].correct) b.classList.add('correct');
-          else if (idx === chosen) b.classList.add('wrong');
-        });
-
-        fb.innerHTML = `
-          <div><strong>${isCorrect ? '¡Exacto!' : 'No exactamente.'}</strong> ${sc.explanation}</div>
-          <div class="edu-link-pill"><strong>📚 Conexión con Educación:</strong> ${sc.eduLink}</div>
-        `;
-        fb.classList.remove('hidden');
-
-        const nextBtn = document.getElementById('btn-game-next');
-        nextBtn.textContent = state.gameIndex < total - 1 ? 'Siguiente desafío →' : 'Ver resumen del Plan →';
-        nextBtn.classList.remove('hidden');
-      });
-    });
-  }
-
-  document.getElementById('btn-game-next').addEventListener('click', () => {
-    if (state.gameIndex < DATA.gameScenarios.length - 1) {
-      state.gameIndex++;
-      renderGameScenario();
-    } else {
-      document.getElementById('game-board').classList.add('hidden');
-      document.getElementById('game-summary').classList.remove('hidden');
-      document.getElementById('game-final-title').textContent = `Completaste el Desafío PDHI con ${state.gameScore} / ${DATA.gameScenarios.length} aciertos`;
-      document.getElementById('game-final-text').textContent =
-        'Estos 12 ejes sintetizan cómo el Plan de Desarrollo Humano Integral y Perspectivas estratégicas (2026) conectan la economía, la soberanía, el ambiente, el hábitat y la educación.';
-      document.getElementById('game-unlocked-axes').innerHTML = DATA.gameScenarios
-        .map(
-          (s) => `
-          <div class="unlocked-item">
-            <strong>${s.chapter}</strong>
-            <div>${s.title}</div>
-            <div style="margin-top:0.35rem; font-size:0.8rem; color:var(--primary-dark);">→ ${s.eduLink}</div>
-          </div>
-        `
-        )
-        .join('');
-    }
-  });
-
-  function restartGame() {
-    state.gameIndex = 0;
-    state.gameScore = 0;
-    state.gameStreak = 0;
-    state.gameHistory = new Array(DATA.gameScenarios.length).fill(null);
-    document.getElementById('game-summary').classList.add('hidden');
-    document.getElementById('game-board').classList.remove('hidden');
-    renderGameScenario();
-  }
-
-  document.getElementById('btn-game-restart').addEventListener('click', restartGame);
-  document.getElementById('btn-game-replay').addEventListener('click', restartGame);
-
-  // ==========================================
-  // MODULE 3: DIAGNÓSTICO Y PROPUESTAS EDUCATIVAS
-  // ==========================================
-  function renderEduModule() {
-    document.getElementById('edu-stats-grid').innerHTML = DATA.eduStats
-      .map(
-        (st) => `
-        <div class="stat-card ${st.accent}">
-          <div class="stat-number">${st.number}</div>
-          <div class="stat-label">${st.label}</div>
-          <div class="stat-source">${st.source}</div>
-        </div>
-      `
-      )
-      .join('');
-
-    renderEduProposals();
-  }
-
-  function renderEduProposals() {
-    const items =
-      state.eduFilter === 'all'
-        ? DATA.eduProposals
-        : DATA.eduProposals.filter((p) => p.category === state.eduFilter);
-
-    document.getElementById('edu-proposals-grid').innerHTML = items
-      .map(
-        (p) => `
-        <div class="proposal-card">
-          <h4>${p.title}</h4>
-          <ul>
-            ${p.items.map((it) => `<li>${it}</li>`).join('')}
-          </ul>
-        </div>
-      `
-      )
-      .join('');
-  }
-
-  document.querySelectorAll('#edu-filter-pills .filter-pill').forEach((pill) => {
-    pill.addEventListener('click', () => {
-      state.eduFilter = pill.dataset.eduCat;
-      document.querySelectorAll('#edu-filter-pills .filter-pill').forEach((p) => {
-        p.classList.toggle('active', p === pill);
-      });
-      renderEduProposals();
-    });
-  });
-
-  // ==========================================
-  // MODULE 4: 12 EJES + PIZARRÓN COLECTIVO EN VIVO + PDF
+  // PIZARRÓN COLECTIVO (ARCHIVO SOLO LECTURA)
   // ==========================================
   let boardEntries = [];
   const PIZARRON_URL = DATA.firebaseDbUrl ? `${DATA.firebaseDbUrl.replace(/\/+$/, '')}/lamarti_pizarron.json` : '';
@@ -1072,6 +797,8 @@
   function renderPizarron() {
     const countEl = document.getElementById('board-count');
     if (countEl) countEl.textContent = String(boardEntries.length);
+    const sumCountEl = document.getElementById('summary-board-count');
+    if (sumCountEl && boardEntries.length > 0) sumCountEl.textContent = String(boardEntries.length);
 
     const grid = document.getElementById('pizarron-grid');
     if (!grid) return;
@@ -1097,12 +824,12 @@
                             <span>${it.group || 'Grupo'}</span>
                             <span>${formatTime(it.createdAt)}</span>
                           </div>
-                          <div>${it.text.replace(/</g, '&lt;').replace(/\n/g, '<br>')}</div>
+                          <div>${String(it.text || '').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</div>
                         </div>
                       `
                       )
                       .join('')
-                  : '<div class="postit-empty">Todavía sin aportes enviados en este eje.</div>'
+                  : '<div class="postit-empty">Sin aportes registrados en este eje.</div>'
               }
             </div>
           </div>
@@ -1112,7 +839,10 @@
   }
 
   function fetchPizarron() {
-    if (!PIZARRON_URL) return;
+    if (!PIZARRON_URL) {
+      renderPizarron();
+      return;
+    }
     fetch(`${PIZARRON_URL}?t=${Date.now()}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -1123,29 +853,14 @@
         }
         renderPizarron();
       })
-      .catch(() => {});
+      .catch(() => {
+        renderPizarron();
+      });
   }
-
-  setInterval(() => {
-    if (state.activeTab === 'plan-12-ejes') {
-      fetchPizarron();
-    }
-  }, 3500);
-
-  document.querySelectorAll('#plan-mode-pills .filter-pill').forEach((pill) => {
-    pill.addEventListener('click', () => {
-      document.querySelectorAll('#plan-mode-pills .filter-pill').forEach((p) => p.classList.remove('active'));
-      pill.classList.add('active');
-      const isBoard = pill.dataset.planMode === 'board';
-      document.getElementById('plan-ejes-view').classList.toggle('hidden', isBoard);
-      document.getElementById('plan-board-view').classList.toggle('hidden', !isBoard);
-      if (isBoard) fetchPizarron();
-    });
-  });
 
   document.getElementById('btn-refresh-board')?.addEventListener('click', () => {
     fetchPizarron();
-    showToast('Pizarrón actualizado');
+    showToast('Pizarrón actualizado (solo lectura)');
   });
 
   document.getElementById('btn-print-pdf')?.addEventListener('click', () => {
@@ -1153,111 +868,7 @@
     setTimeout(() => window.print(), 250);
   });
 
-  function render12Ejes() {
-    const filtered =
-      state.groupFilter === 'all'
-        ? DATA.plan12Ejes
-        : DATA.plan12Ejes.filter((e) => String(e.group) === state.groupFilter);
-
-    const grid = document.getElementById('ejes-12-grid');
-    grid.innerHTML = filtered
-      .map((e) => {
-        const noteVal = state.groupNotes[e.num] || '';
-        return `
-          <article class="eje-card">
-            <div class="eje-header">
-              <span class="eje-num">Eje ${e.num}</span>
-              <span class="eje-group-badge">Bloque ${e.group}</span>
-            </div>
-            <h3>${e.title}</h3>
-            <div class="eje-block">
-              <strong>Descripción</strong>
-              ${e.description}
-            </div>
-            <div class="eje-block">
-              <strong>Justificación político-ideológica</strong>
-              ${e.justification}
-            </div>
-            <div class="eje-block">
-              <strong>Problemática real a resolver</strong>
-              ${e.problem}
-            </div>
-            <div class="eje-block">
-              <strong>Preguntas disparadoras para el grupo</strong>
-              <ul style="margin:0.25rem 0 0; padding-left:1.1rem;">
-                ${e.prompts.map((pr) => `<li>${pr}</li>`).join('')}
-              </ul>
-            </div>
-            <div>
-              <label style="font-size:0.78rem; font-weight:700; color:var(--muted);">Aporte de tu grupo:</label>
-              <textarea class="eje-notes" data-eje-num="${e.num}" placeholder="Escribí acá las propuestas o consignas de tu grupo...">${noteVal}</textarea>
-              <button class="btn btn-navy" data-send-eje="${e.num}" style="width:100%; margin-top:0.5rem;">
-                Enviar al Pizarrón Colectivo ↗
-              </button>
-            </div>
-          </article>
-        `;
-      })
-      .join('');
-
-    grid.querySelectorAll('.eje-notes').forEach((ta) => {
-      ta.addEventListener('input', () => {
-        state.groupNotes[ta.dataset.ejeNum] = ta.value;
-        saveState();
-      });
-    });
-
-    grid.querySelectorAll('[data-send-eje]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const ejeNum = Number(btn.dataset.sendEje);
-        const text = (state.groupNotes[ejeNum] || '').trim();
-        if (!text) {
-          showToast('Escribí primero el aporte de tu grupo');
-          return;
-        }
-        const group = document.getElementById('active-sender-group')?.value || 'Grupo';
-        const entry = { ejeNum, group, text, createdAt: Date.now() };
-
-        if (!PIZARRON_URL) {
-          boardEntries.push(entry);
-          renderPizarron();
-          showToast('Guardado en el Pizarrón local');
-          return;
-        }
-
-        btn.disabled = true;
-        btn.textContent = 'Enviando...';
-        fetch(PIZARRON_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(entry)
-        })
-          .then((r) => {
-            if (!r.ok) throw new Error('Error Firebase');
-            showToast(`¡Aporte de ${group} enviado al Pizarrón!`);
-            state.groupNotes[ejeNum] = '';
-            saveState();
-            const ta = grid.querySelector(`.eje-notes[data-eje-num="${ejeNum}"]`);
-            if (ta) ta.value = '';
-            fetchPizarron();
-          })
-          .catch(() => {
-            showToast('No se pudo enviar, revisá tu conexión');
-          })
-          .finally(() => {
-            btn.disabled = false;
-            btn.textContent = 'Enviar al Pizarrón Colectivo ↗';
-          });
-      });
-    });
-  }
-
-  document.getElementById('group-filter').addEventListener('change', (ev) => {
-    state.groupFilter = ev.target.value;
-    render12Ejes();
-  });
-
-  document.getElementById('btn-export-notes').addEventListener('click', () => {
+  document.getElementById('btn-export-notes')?.addEventListener('click', () => {
     const lines = ['# Pizarrón Colectivo · Formación 23/11 · Plan de Educación Humana Integral (La Martí)'];
     let hasItems = false;
 
@@ -1273,7 +884,7 @@
     });
 
     if (!hasItems) {
-      showToast('Todavía no hay aportes en el Pizarrón');
+      showToast('Todavía no hay aportes cargados en el Pizarrón');
       return;
     }
     navigator.clipboard?.writeText(lines.join('\n')).then(() => {
@@ -1281,265 +892,6 @@
     });
   });
 
+  // INIT (Solo lectura — sin envíos ni modificaciones en Firebase)
   fetchPizarron();
-
-  // ==========================================
-  // PASO 2: JUEGO PRESENCIAL POR GRUPOS (PARTICIPANTE vs ORGANIZADOR)
-  // ==========================================
-  const TEAMS_KEY = 'lamarti_teams_v2';
-  const ORG_PASS = 'contraseña123';
-  let userRole = null; // 'participant' | 'organizer'
-  let physRoundIdx = 0;
-  let physRevealed = false;
-  let teams = [
-    { name: 'Grupo 1', score: 0 },
-    { name: 'Grupo 2', score: 0 },
-    { name: 'Grupo 3', score: 0 },
-    { name: 'Grupo 4', score: 0 }
-  ];
-
-  try {
-    const savedGame = JSON.parse(localStorage.getItem(TEAMS_KEY) || 'null');
-    if (savedGame) {
-      if (Array.isArray(savedGame.teams) && savedGame.teams.length === 4) teams = savedGame.teams;
-      if (typeof savedGame.physRoundIdx === 'number') physRoundIdx = savedGame.physRoundIdx;
-      physRevealed = Boolean(savedGame.physRevealed);
-    }
-  } catch (e) {}
-
-  const liveChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('lamarti_live_game') : null;
-  if (liveChannel) {
-    liveChannel.onmessage = (ev) => {
-      if (ev.data && ev.data.type === 'sync') {
-        applyRemoteGameState(ev.data);
-      }
-    };
-  }
-
-  const DB_URL = (DATA.firebaseDbUrl || '').replace(/\/+$/, '');
-  let pollTimer = null;
-
-  function applyRemoteGameState(payload) {
-    if (!payload) return;
-    if (Array.isArray(payload.teams) && payload.teams.length === 4) teams = payload.teams;
-    if (typeof payload.physRoundIdx === 'number') physRoundIdx = payload.physRoundIdx;
-    physRevealed = Boolean(payload.physRevealed);
-    renderScoreboard();
-    renderPhysicalRound();
-  }
-
-  function saveGameSync() {
-    const payload = { teams, physRoundIdx, physRevealed, updatedAt: Date.now() };
-    try { localStorage.setItem(TEAMS_KEY, JSON.stringify(payload)); } catch (e) {}
-    if (liveChannel) liveChannel.postMessage({ type: 'sync', ...payload });
-
-    if (DB_URL && userRole === 'organizer') {
-      fetch(`${DB_URL}/lamarti_game.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).catch((err) => console.warn('Error guardando en Firebase:', err));
-    }
-  }
-
-  function fetchRemoteGameState() {
-    if (!DB_URL) return;
-    fetch(`${DB_URL}/lamarti_game.json?t=${Date.now()}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data) {
-          applyRemoteGameState(data);
-        }
-      })
-      .catch(() => {});
-  }
-
-  function startParticipantPolling() {
-    if (!DB_URL) return;
-    fetchRemoteGameState();
-    clearInterval(pollTimer);
-    pollTimer = setInterval(() => {
-      if (state.activeTab === 'juego-grupos' && userRole === 'participant') {
-        fetchRemoteGameState();
-      }
-    }, 2000);
-  }
-
-  function enterGameRole(role) {
-    userRole = role;
-    document.getElementById('role-gate')?.classList.add('hidden');
-    document.getElementById('game-arena')?.classList.remove('hidden');
-
-    const isOrg = role === 'organizer';
-    const dbTag = DB_URL ? ' · 🟢 En vivo' : ' · 🟡 Local';
-    document.getElementById('role-status-badge').textContent = (isOrg ? '🎛️ Modo Organizador' : '👁️ Modo Participante') + dbTag;
-    document.querySelectorAll('.org-only').forEach((el) => el.classList.toggle('hidden', !isOrg));
-    renderScoreboard();
-    renderPhysicalRound();
-
-    if (isOrg && DB_URL) {
-      fetchRemoteGameState();
-    } else if (!isOrg) {
-      startParticipantPolling();
-    }
-  }
-
-  document.getElementById('btn-choose-participant')?.addEventListener('click', () => {
-    enterGameRole('participant');
-  });
-
-  document.getElementById('btn-choose-organizer')?.addEventListener('click', () => {
-    document.getElementById('organizer-auth-box')?.classList.remove('hidden');
-    document.getElementById('organizer-auth-error')?.classList.add('hidden');
-    document.getElementById('organizer-pass-input')?.focus();
-  });
-
-  function attemptOrganizerLogin() {
-    const inp = document.getElementById('organizer-pass-input');
-    const errEl = document.getElementById('organizer-auth-error');
-    const val = (inp?.value || '').trim();
-    if (val === ORG_PASS) {
-      if (inp) inp.value = '';
-      enterGameRole('organizer');
-    } else {
-      if (errEl) {
-        errEl.textContent = 'Contraseña incorrecta. Te invitamos a ingresar como Participante.';
-        errEl.classList.remove('hidden');
-      }
-      setTimeout(() => {
-        showToast('Ingresando como Participante...');
-        enterGameRole('participant');
-      }, 1400);
-    }
-  }
-
-  document.getElementById('btn-organizer-login')?.addEventListener('click', attemptOrganizerLogin);
-  document.getElementById('organizer-pass-input')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') attemptOrganizerLogin();
-  });
-
-  document.getElementById('btn-switch-role')?.addEventListener('click', () => {
-    document.getElementById('game-arena')?.classList.add('hidden');
-    document.getElementById('role-gate')?.classList.remove('hidden');
-    document.getElementById('organizer-auth-box')?.classList.add('hidden');
-  });
-
-  function renderScoreboard() {
-    const el = document.getElementById('team-scoreboard');
-    if (!el) return;
-    const isOrg = userRole === 'organizer';
-    const sortedScores = [...new Set(teams.map((t) => t.score))].sort((a, b) => b - a);
-    const maxScore = sortedScores[0];
-
-    el.innerHTML = teams
-      .map((t, idx) => {
-        const rank = sortedScores.indexOf(t.score) + 1;
-        const isLeader = t.score > 0 && t.score === maxScore;
-        return `
-          <div class="team-card ${isLeader ? 'leader' : ''}">
-            <div class="team-top">
-              ${
-                isOrg
-                  ? `<input class="team-name-input" type="text" value="${t.name}" data-team-name="${idx}" aria-label="Nombre del grupo ${idx + 1}" />`
-                  : `<strong style="font-size:0.98rem;">${t.name}</strong>`
-              }
-              <span class="team-rank">${rank}°</span>
-            </div>
-            <div class="team-score">${t.score} pts</div>
-            ${
-              isOrg
-                ? `<div class="team-btns">
-                    <button class="team-pts-btn" data-team-idx="${idx}" data-delta="10">+10</button>
-                    <button class="team-pts-btn" data-team-idx="${idx}" data-delta="5">+5</button>
-                    <button class="team-pts-btn" data-team-idx="${idx}" data-delta="-5">-5</button>
-                  </div>`
-                : ''
-            }
-          </div>
-        `;
-      })
-      .join('');
-
-    if (isOrg) {
-      el.querySelectorAll('[data-team-name]').forEach((inp) => {
-        inp.addEventListener('change', () => {
-          teams[Number(inp.dataset.teamName)].name = inp.value.trim() || `Grupo ${Number(inp.dataset.teamName) + 1}`;
-          saveGameSync();
-        });
-      });
-
-      el.querySelectorAll('[data-team-idx]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.teamIdx);
-          const delta = Number(btn.dataset.delta);
-          teams[idx].score = Math.max(0, teams[idx].score + delta);
-          saveGameSync();
-          renderScoreboard();
-        });
-      });
-    }
-  }
-
-  document.getElementById('btn-reset-scoreboard')?.addEventListener('click', () => {
-    if (userRole !== 'organizer') return;
-    teams.forEach((t) => { t.score = 0; });
-    saveGameSync();
-    renderScoreboard();
-  });
-
-  function renderPhysicalRound() {
-    if (!DATA.physicalGameRounds || !document.getElementById('phys-title')) return;
-    const rounds = DATA.physicalGameRounds;
-    const item = rounds[physRoundIdx] || rounds[0];
-    const total = rounds.length;
-
-    document.getElementById('phys-watermark').textContent = String(physRoundIdx + 1).padStart(2, '0');
-    document.getElementById('phys-progress').textContent = `Ronda ${physRoundIdx + 1} de ${total}`;
-    document.getElementById('phys-block').textContent = item.block;
-    document.getElementById('phys-title').textContent = item.title;
-    document.getElementById('phys-prompt').textContent = item.prompt;
-
-    const ansEl = document.getElementById('phys-answer-box');
-    if (physRevealed) {
-      ansEl.innerHTML = `<strong>Respuesta / Criterio:</strong> ${item.answer}`;
-      ansEl.classList.remove('hidden');
-    } else {
-      ansEl.classList.add('hidden');
-    }
-
-    const prevBtn = document.getElementById('btn-phys-prev');
-    const nextBtn = document.getElementById('btn-phys-next');
-    if (prevBtn) prevBtn.disabled = physRoundIdx === 0;
-    if (nextBtn) nextBtn.disabled = physRoundIdx === total - 1;
-  }
-
-  document.getElementById('btn-phys-reveal')?.addEventListener('click', () => {
-    if (userRole !== 'organizer') return;
-    physRevealed = !physRevealed;
-    saveGameSync();
-    renderPhysicalRound();
-  });
-
-  document.getElementById('btn-phys-prev')?.addEventListener('click', () => {
-    if (userRole !== 'organizer' || physRoundIdx === 0) return;
-    physRoundIdx--;
-    physRevealed = false;
-    saveGameSync();
-    renderPhysicalRound();
-  });
-
-  document.getElementById('btn-phys-next')?.addEventListener('click', () => {
-    if (userRole !== 'organizer' || physRoundIdx >= DATA.physicalGameRounds.length - 1) return;
-    physRoundIdx++;
-    physRevealed = false;
-    saveGameSync();
-    renderPhysicalRound();
-  });
-
-  // INIT
-  renderScoreboard();
-  renderPhysicalRound();
-  renderGameScenario();
-  renderEduModule();
-  render12Ejes();
 })();

@@ -2238,3 +2238,61 @@ h1, h2, h3, h4 {
     border-color: #ccc !important;
   }
 }
+
+/* ==================================================
+   MODO CIERRE / ARCHIVO 2026 (SOLO LECTURA)
+   ================================================== */
+.hub-card-closed {
+  background: #f3f5f2;
+  border: 1.5px solid #cfd7d0;
+  opacity: 0.92;
+}
+
+.hub-badge.closed {
+  background: #dde4de;
+  color: #2f4538;
+}
+
+.archive-open-section {
+  margin-top: 0.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.archive-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.15rem;
+  margin-top: 0.75rem;
+}
+
+.archive-link-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0;
+  border: 1.5px solid var(--primary);
+  background: #fff;
+}
+
+.archive-link-body h3 {
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+}
+
+.archive-link-body p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+@media print {
+  #tab-pizarron {
+    display: block !important;
+  }
+  #tab-axes,
+  #hub-view {
+    display: none !important;
+  }
+}
